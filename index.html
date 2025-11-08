@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FCC Certification</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: #f5f5f5;
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+    .buttons-container {
+      display: flex;
+      flex-direction: row;
+      gap: 2rem;
+      width: 100%;
+      max-width: 900px;
+      justify-content: center;
+    }
+    .big-button {
+      padding: 2rem 4rem;
+      font-size: 2rem;
+      border: none;
+      border-radius: 12px;
+      background: #1976d2;
+      color: white;
+      cursor: pointer;
+      transition: background 0.2s;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+    .big-button:hover {
+      background: #1252a2;
+    }
+  </style>
+</head>
+<body>
+  <div class="buttons-container">
+    <button class="big-button" onclick="window.location.href='technician.html'">technician</button>
+    <button class="big-button" onclick="window.location.href='general.html'">general</button>
+    <button class="big-button" onclick="window.location.href='extra.html'">extra</button>
+  </div>
+</body>
+</html>

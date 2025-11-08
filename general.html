@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FCC - General</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: #777777;
+            color: white;
+            padding: 10px 0;
+            text-align: center;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        header p {
+            margin: 5px 0;
+        }
+        header button {
+			display: flex;
+            margin-top: 10px;
+            padding: 10px 20px;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-left: 10px;
+			display: table-cell;
+			font-size: 16px;
+            width: 30%;
+        }
+        main {
+            padding: 20px;
+            padding-top: 160px;
+        }
+        .correct { color: green; }
+        .incorrect { color: red; }
+		.blue { background-color: blue; }
+        .green { background-color: green; }
+        .answer-container {
+            margin-bottom: 10px;
+        }
+        button {
+            display: block;
+			font-size: 18px;
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+        }
+		.header_button
+		{
+			
+		}
+		
+    </style>
+</head>
+<body>
+
+    <!-- Fixed Header -->
+    <header>
+        <h1>FCC - General</h1>
+        <p>Correct: <span id="correct-counter">0</span> | Wrong: <span id="wrong-counter">0</span></p>
+        <button class="blue" id="reset-button">Reset</button>
+        <button class="green" id="show-answers-button">Show Answers</button>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div id="quiz-container"></div>
+    </main>
+
+    <script>
+        let correctCounter = 0;
+        let wrongCounter = 0;
+        let answeredQuestions = {};  // To track answered questions
+
+        // Load saved data from localStorage
+        function loadSavedData() {
+            correctCounter = parseInt(localStorage.getItem('correctCounter')) || 0;
+            wrongCounter = parseInt(localStorage.getItem('wrongCounter')) || 0;
+            answeredQuestions = JSON.parse(localStorage.getItem('answeredQuestions')) || {};
+
+            document.getElementById('correct-counter').textContent = correctCounter;
+            document.getElementById('wrong-counter').textContent = wrongCounter;
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('correctCounter', correctCounter);
+            localStorage.setItem('wrongCounter', wrongCounter);
+            localStorage.setItem('answeredQuestions', JSON.stringify(answeredQuestions));
+        }
+
+        // Reset the quiz and clear localStorage
+        function resetQuiz() {
+            correctCounter = 0;
+            wrongCounter = 0;
+            answeredQuestions = {};
+            localStorage.clear();  // Clear all saved data
+            document.getElementById('correct-counter').textContent = correctCounter;
+            document.getElementById('wrong-counter').textContent = wrongCounter;
+            document.querySelectorAll('button.answer-button').forEach(btn => {
+                btn.classList.remove('correct', 'incorrect');
+                btn.disabled = false;  // Re-enable all buttons
+            });
+        }
+
+        // Show all correct answers
+        function showCorrectAnswers(questions) {
+            questions.forEach((q, index) => {
+                const buttons = document.querySelectorAll(`[data-question="${index}"]`);
+                buttons.forEach((button, i) => {
+                    if (i === q.correct) {
+                        button.classList.add('correct');
+                    }
+                    button.disabled = true;  // Disable all buttons after showing answers
+                });
+            });
+        }
+
+        // Load quiz questions and restore state
+        fetch('general.json')
+            .then(response => response.json())
+            .then(questions => {
+                const quizContainer = document.getElementById('quiz-container');
+
+                questions.forEach((q, index) => {
+                    const questionElement = document.createElement('div');
+                    questionElement.innerHTML = `<h3>${index+1}. ${q.question}</h3>`;
+
+                    q.options.forEach((option, i) => {
+                        const button = document.createElement('button');
+                        button.textContent = option;
+                        button.className = 'answer-button';
+                        button.setAttribute('data-question', index);  // Associate the button with a question index
+                        button.onclick = () => {
+                            if (answeredQuestions[index] !== undefined) return;  // Prevent re-answering
+
+                            if (i === q.correct) {
+                                button.classList.add('correct');
+                                correctCounter++;
+                            } else {
+                                button.classList.add('incorrect');
+                                wrongCounter++;
+                            }
+
+                            answeredQuestions[index] = i;  // Mark question as answered
+                            saveData();  // Save current state
+
+                            document.getElementById('correct-counter').textContent = correctCounter;
+                            document.getElementById('wrong-counter').textContent = wrongCounter;
+
+                            // Disable all buttons after answering
+                            questionElement.querySelectorAll('button').forEach(btn => btn.disabled = true);
+                        };
+
+                        // Restore previous state (if the question was answered)
+                        if (answeredQuestions[index] !== undefined) {
+                            if (answeredQuestions[index] === i) {
+                                button.classList.add(i === q.correct ? 'correct' : 'incorrect');
+                                button.disabled = true;
+                            } else {
+                                button.disabled = true;
+                            }
+                        }
+
+                        // Wrap each button in a container to control spacing
+                        const answerContainer = document.createElement('div');
+                        answerContainer.className = 'answer-container';
+                        answerContainer.appendChild(button);
+
+                        questionElement.appendChild(answerContainer);
+                    });
+
+                    quizContainer.appendChild(questionElement);
+                });
+
+                // Attach functionality to "Show Correct Answers" button
+                document.getElementById('show-answers-button').onclick = () => showCorrectAnswers(questions);
+            });
+
+        // Load saved data when the page loads
+        window.onload = loadSavedData;
+
+        // Attach reset functionality to the reset button
+        document.getElementById('reset-button').onclick = resetQuiz;
+    </script>
+</body>
+</html>
